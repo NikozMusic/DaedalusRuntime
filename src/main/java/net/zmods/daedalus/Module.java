@@ -1,12 +1,36 @@
 package net.zmods.daedalus;
 
 import net.hollowcube.luau.LuaState;
+import net.minecraft.network.chat.Component;
 
 public class Module {
     public final ModuleProperties properties;
+
     private final byte[] bytecode;
-    private boolean halted = false;
     private LuaState state;
+
+    public void run() {
+            state = LuaState.newState();
+            state.openLibs();
+            LuaState thread = state.newThread();
+            thread.sandboxThread();
+        try {
+            thread.load(properties.data().id() + ".luau", bytecode);
+            thread.pcall(0, 0);
+        } catch (Exception e) {
+            Daedalus.LOGGER.error("Module {} failed to load", properties.data().id(), e);
+            halt();
+        }
+    }
+
+    public void halt() {
+        if (state != null) {
+            state.close();
+            state = null;
+        }
+    }
+
+
 
     public Module(ModuleProperties properties, byte[] bytecode) {
         this.properties = properties;

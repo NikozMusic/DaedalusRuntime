@@ -4,6 +4,8 @@ import com.mojang.brigadier.Command;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.hollowcube.luau.LuaState;
 import net.hollowcube.luau.compiler.LuauCompileException;
@@ -32,7 +34,6 @@ public class Daedalus implements ModInitializer {
 
 	public static List<Module> loadedModules = new ArrayList<>();
 
-	public LuaMachine luaMachine = new LuaMachine();
 	public ModuleLoader moduleLoader = new ModuleLoader();
 
 	@Override
@@ -41,10 +42,19 @@ public class Daedalus implements ModInitializer {
 
 		createUtilityCommand();
 		moduleLoader.initializeDirectories();
-		loadedModules = moduleLoader.loadModules();
+
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+			reloadModules(true);
+		});
     }
 
-	public void createUtilityCommand() {
+	private void reloadModules(boolean execute) {
+		loadedModules.forEach(Module::halt);
+		loadedModules = moduleLoader.loadModules();
+		if (execute) loadedModules.forEach(Module::run);
+	}
+
+	private void createUtilityCommand() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(literal("daedalus")
 					.then(literal("info")
