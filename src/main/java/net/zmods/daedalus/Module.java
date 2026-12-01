@@ -8,6 +8,7 @@ public class Module {
 
     private final byte[] bytecode;
     private LuaState state;
+    public boolean halted;
 
     public void run() {
             state = LuaState.newState();

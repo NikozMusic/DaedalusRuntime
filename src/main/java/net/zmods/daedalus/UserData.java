@@ -9,37 +9,8 @@ import java.util.UUID;
 
 public class UserData {
 
+    //TODO Make user data for Entities, Players, Items and Blocks then import it to the lua machine
 
-    public class EntityPointer {
-        protected final UUID id;
-
-        public EntityPointer(UUID id) {
-            this.id = id;
-        }
-
-        public Entity resolve(MinecraftServer server) {
-            for (ServerLevel level : server.getAllLevels()) {
-                Entity entity = level.getEntity(id);
-                if (entity != null) return entity;
-            }
-            return null;
-        }
-    }
-
-    public class PlayerPointer extends EntityPointer {
-        public PlayerPointer(UUID id) {
-            super(id);
-        }
-
-        @Override
-        public Entity resolve(MinecraftServer server) {
-            return server.getPlayerList().getPlayer(id);
-        }
-
-        public ServerPlayer serverPlayer(MinecraftServer server) {
-            return server.getPlayerList().getPlayer(id);
-        }
-    }
 
 }
 

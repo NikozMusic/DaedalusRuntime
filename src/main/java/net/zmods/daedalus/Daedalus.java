@@ -12,6 +12,7 @@ import net.hollowcube.luau.compiler.LuauCompileException;
 import net.hollowcube.luau.compiler.LuauCompiler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +47,15 @@ public class Daedalus implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			reloadModules(true);
 		});
+
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			loadedModules.forEach(Module::halt);
+			loadedModules.clear();
+		});
+		/*
+		server.events.serverStopping:connect(function(server) end)
+		 function myfunc() end
+		*/
     }
 
 	private void reloadModules(boolean execute) {
@@ -59,7 +69,7 @@ public class Daedalus implements ModInitializer {
 			dispatcher.register(literal("daedalus")
 					.then(literal("info")
 							.executes(context -> {
-								context.getSource().sendSuccess(() -> Component.literal("Daedalus Runtime Information :\n")
+								context.getSource().sendSuccess(() -> Component.literal("[ Daedalus Runtime Information ]\n")
 												.withStyle(ChatFormatting.BLUE)
 												.append(Component.literal("• ʀᴜɴᴛɪᴍᴇ ᴠᴇʀꜱɪᴏɴ: ").withStyle(ChatFormatting.GRAY))
 												.append(Component.literal(RUNTIME_VERSION + "\n").withStyle(ChatFormatting.WHITE))
@@ -69,6 +79,25 @@ public class Daedalus implements ModInitializer {
 												.append(Component.literal(LUAUJ_VERSION).withStyle(ChatFormatting.WHITE))
 										, false);
 								return Command.SINGLE_SUCCESS;}))
+					.then(literal("modules")
+							.executes(context -> {
+								MutableComponent content = Component.literal("[ Loaded Modules ]").withStyle(ChatFormatting.BLUE);
+
+								loadedModules.forEach(module -> {
+									content.append(Component.literal("\n" + module.properties.info().name()).withStyle(ChatFormatting.WHITE));
+									content.append(Component.literal(" (" + module.properties.data().id() + ")").withStyle(ChatFormatting.YELLOW));
+								});
+								context.getSource().sendSuccess(() -> content,false);
+
+							return Command.SINGLE_SUCCESS;
+							})
+					)
+					.then(literal("reload")
+							.executes(context -> {
+ 								context.getSource().sendSuccess(() -> Component.literal("[ Reloaded all modules ] ").withStyle(ChatFormatting.BLUE), true);
+								 reloadModules(true);
+								 return Command.SINGLE_SUCCESS;
+							}))
 			);
 		});
 	}
