@@ -1,7 +1,7 @@
 package net.zmods.daedalus.module;
 
 import net.hollowcube.luau.LuaState;
-import net.zmods.daedalus.APIRegistry;
+import net.zmods.daedalus.api.APIRegistry;
 import net.zmods.daedalus.Daedalus;
 
 public class Module {

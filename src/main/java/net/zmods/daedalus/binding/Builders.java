@@ -1,6 +1,4 @@
-package net.zmods.daedalus;
-
-import net.minecraft.world.entity.Entity;
+package net.zmods.daedalus.binding;
 
 public class Builders {
 

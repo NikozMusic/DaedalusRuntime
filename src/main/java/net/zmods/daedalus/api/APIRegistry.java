@@ -1,6 +1,7 @@
-package net.zmods.daedalus;
+package net.zmods.daedalus.api;
 
 import net.hollowcube.luau.LuaState;
+
 import java.util.ArrayList;
 import java.util.List;
 

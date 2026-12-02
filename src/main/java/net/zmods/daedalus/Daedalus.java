@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.Permissions;
+import net.zmods.daedalus.api.APIRegistry;
 import net.zmods.daedalus.api.CoreAPI;
 import net.zmods.daedalus.module.Module;
 import net.zmods.daedalus.module.ModuleLoader;

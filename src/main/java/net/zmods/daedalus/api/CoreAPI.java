@@ -2,7 +2,6 @@ package net.zmods.daedalus.api;
 
 import net.hollowcube.luau.LuaState;
 import net.zmods.daedalus.Daedalus;
-import net.zmods.daedalus.LuaAPI;
 
 public class CoreAPI implements LuaAPI {
     @Override

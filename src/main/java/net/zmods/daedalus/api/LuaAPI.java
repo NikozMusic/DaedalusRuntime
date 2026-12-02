@@ -1,4 +1,4 @@
-package net.zmods.daedalus;
+package net.zmods.daedalus.api;
 
 import net.hollowcube.luau.LuaState;
 
