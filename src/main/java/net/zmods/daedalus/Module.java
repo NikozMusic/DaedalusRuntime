@@ -1,7 +1,7 @@
 package net.zmods.daedalus;
 
 import net.hollowcube.luau.LuaState;
-import net.minecraft.network.chat.Component;
+import net.zmods.daedalus.module.ModuleProperties;
 
 public class Module {
     public final ModuleProperties properties;

@@ -1,10 +1,12 @@
-package net.zmods.daedalus;
+package net.zmods.daedalus.module;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import net.fabricmc.loader.api.FabricLoader;
 import net.hollowcube.luau.compiler.LuauCompileException;
 import net.hollowcube.luau.compiler.LuauCompiler;
+import net.zmods.daedalus.Daedalus;
+import net.zmods.daedalus.Module;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -31,8 +33,8 @@ public class ModuleLoader {
         Daedalus.LOGGER.info("Initialized modules directory under: {}", modulesDirectory);
     }
 
-    public List<Module> loadModules() {
-        List<Module> modules = new ArrayList<>();
+    public List<net.zmods.daedalus.Module> loadModules() {
+        List<net.zmods.daedalus.Module> modules = new ArrayList<>();
         try (Stream<Path> files = Files.list(modulesDirectory)) {
             files.filter(Files::isRegularFile).forEach(filePath -> {
                 if (!ValidateModuleFile(filePath)) {
@@ -41,7 +43,7 @@ public class ModuleLoader {
                 }
 
                 try(ZipFile zip = new ZipFile(filePath.toFile())) {
-                    Module module = GenerateModule(zip);
+                    net.zmods.daedalus.Module module = GenerateModule(zip);
                     if (module == null) {
                         Daedalus.LOGGER.warn("Generated empty module from: {}, Skipping...", filePath);
                         return;
@@ -69,7 +71,7 @@ public class ModuleLoader {
         }
     }
 
-    private Module GenerateModule(ZipFile zip) throws IOException {
+    private net.zmods.daedalus.Module GenerateModule(ZipFile zip) throws IOException {
         String json = new String(zip.getInputStream(zip.getEntry("module.json")).readAllBytes(), StandardCharsets.UTF_8);
         ZipEntry scriptEntry = zip.getEntry("main.luau");
         if (scriptEntry == null) scriptEntry = zip.getEntry("main.lua");

@@ -1,4 +1,4 @@
-package net.zmods.daedalus;
+package net.zmods.daedalus.module;
 
 public record ModuleProperties(
     DataProperties data,

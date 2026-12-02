@@ -1,20 +1,21 @@
 package net.zmods.daedalus;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.hollowcube.luau.LuaState;
-import net.hollowcube.luau.compiler.LuauCompileException;
-import net.hollowcube.luau.compiler.LuauCompiler;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.Permissions;
 import net.zmods.daedalus.api.CoreAPI;
+import net.zmods.daedalus.module.ModuleLoader;
+import net.zmods.daedalus.module.ModuleSuggestionProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -61,15 +62,15 @@ public class Daedalus implements ModInitializer {
 		APIRegistry.register(new CoreAPI());
 	}
 
-	private void reloadModules(boolean execute) {
+	private void reloadModules(boolean autorun) {
 		loadedModules.forEach(Module::halt);
 		loadedModules = moduleLoader.loadModules();
-		if (execute) loadedModules.forEach(Module::run);
+		if (autorun) loadedModules.forEach(Module::run);
 	}
 
 	private void createUtilityCommand() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-			dispatcher.register(literal("daedalus")
+			dispatcher.register(literal("daedalus").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
 					.then(literal("info")
 							.executes(context -> {
 								context.getSource().sendSuccess(() -> Component.literal("[ Daedalus Runtime Information ]\n")
@@ -79,15 +80,13 @@ public class Daedalus implements ModInitializer {
 												.append(Component.literal("• ʟᴜᴀᴜ ᴠᴇʀꜱɪᴏɴ: ").withStyle(ChatFormatting.GRAY))
 												.append(Component.literal(LUAU_VERSION + "\n").withStyle(ChatFormatting.WHITE))
 												.append(Component.literal("• ʙɪɴᴅɪɴɢ ᴠᴇʀꜱɪᴏɴ: ").withStyle(ChatFormatting.GRAY))
-												.append(Component.literal(LUAUJ_VERSION).withStyle(ChatFormatting.WHITE))
-										, false);
+												.append(Component.literal(LUAUJ_VERSION).withStyle(ChatFormatting.WHITE)), false);
 								return Command.SINGLE_SUCCESS;
 							}))
 
 					.then(literal("modules")
 							.executes(context -> {
 								MutableComponent content = Component.literal("[ Loaded Modules ]\n").withStyle(ChatFormatting.BLUE);
-
 								loadedModules.forEach(module -> {
 									content.append(module.halted ? Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.RED) : Component.literal("[ ᴀᴄᴛɪᴠᴇ ] ").withStyle(ChatFormatting.GREEN));
 									content.append(Component.literal(module.properties.info().name()).withStyle(ChatFormatting.WHITE));
@@ -95,8 +94,7 @@ public class Daedalus implements ModInitializer {
 								});
 
 								context.getSource().sendSuccess(() -> content,false);
-
-							return Command.SINGLE_SUCCESS;
+								return Command.SINGLE_SUCCESS;
 							}))
 
 					.then(literal("reload")
@@ -106,6 +104,25 @@ public class Daedalus implements ModInitializer {
 								 return Command.SINGLE_SUCCESS;
 							}))
 
+					.then(literal("halt")
+							.then(Commands.argument("module_id", StringArgumentType.string())
+									.suggests(new ModuleSuggestionProvider())
+									.executes(context -> {
+										String moduleID = StringArgumentType.getString(context, "module_id");
+										final String[] foundModuleID = new String[1];
+
+										loadedModules.stream().filter(module -> module.properties.data().id().equals(moduleID)).findFirst().ifPresent(found -> {
+											found.halt();
+											foundModuleID[0] = moduleID;
+											context.getSource().sendSuccess(() -> Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.RED).append(Component.literal(moduleID).withStyle(ChatFormatting.YELLOW)), true);
+										});
+
+										if (foundModuleID[0] == null) {
+											context.getSource().sendFailure(Component.literal("Could not find module: " + moduleID).withStyle(ChatFormatting.RED));
+										}
+
+										return Command.SINGLE_SUCCESS;
+									})))
 
 			);
 		});
