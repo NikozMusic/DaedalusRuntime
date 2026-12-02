@@ -13,6 +13,9 @@ public class Module {
     public void run() {
             state = LuaState.newState();
             state.openLibs();
+
+            APIRegistry.connectAPIs(state);
+
             LuaState thread = state.newThread();
             thread.sandboxThread();
         try {
@@ -29,6 +32,7 @@ public class Module {
             state.close();
             state = null;
         }
+        halted = true;
     }
 
 

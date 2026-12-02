@@ -14,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.zmods.daedalus.api.CoreAPI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,6 +43,7 @@ public class Daedalus implements ModInitializer {
 		LOGGER.info("Daedalus Runtime Initialized");
 
 		createUtilityCommand();
+		registerAPIs();
 		moduleLoader.initializeDirectories();
 
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
@@ -52,11 +54,12 @@ public class Daedalus implements ModInitializer {
 			loadedModules.forEach(Module::halt);
 			loadedModules.clear();
 		});
-		/*
-		server.events.serverStopping:connect(function(server) end)
-		 function myfunc() end
-		*/
     }
+
+	//APIs are registered in the mods initialization so that other developers may add their own APIs via other mods easily
+	private void registerAPIs() {
+		APIRegistry.register(new CoreAPI());
+	}
 
 	private void reloadModules(boolean execute) {
 		loadedModules.forEach(Module::halt);
@@ -78,26 +81,32 @@ public class Daedalus implements ModInitializer {
 												.append(Component.literal("• ʙɪɴᴅɪɴɢ ᴠᴇʀꜱɪᴏɴ: ").withStyle(ChatFormatting.GRAY))
 												.append(Component.literal(LUAUJ_VERSION).withStyle(ChatFormatting.WHITE))
 										, false);
-								return Command.SINGLE_SUCCESS;}))
+								return Command.SINGLE_SUCCESS;
+							}))
+
 					.then(literal("modules")
 							.executes(context -> {
-								MutableComponent content = Component.literal("[ Loaded Modules ]").withStyle(ChatFormatting.BLUE);
+								MutableComponent content = Component.literal("[ Loaded Modules ]\n").withStyle(ChatFormatting.BLUE);
 
 								loadedModules.forEach(module -> {
-									content.append(Component.literal("\n" + module.properties.info().name()).withStyle(ChatFormatting.WHITE));
+									content.append(module.halted ? Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.RED) : Component.literal("[ ᴀᴄᴛɪᴠᴇ ] ").withStyle(ChatFormatting.GREEN));
+									content.append(Component.literal(module.properties.info().name()).withStyle(ChatFormatting.WHITE));
 									content.append(Component.literal(" (" + module.properties.data().id() + ")").withStyle(ChatFormatting.YELLOW));
 								});
+
 								context.getSource().sendSuccess(() -> content,false);
 
 							return Command.SINGLE_SUCCESS;
-							})
-					)
+							}))
+
 					.then(literal("reload")
 							.executes(context -> {
  								context.getSource().sendSuccess(() -> Component.literal("[ Reloaded all modules ] ").withStyle(ChatFormatting.BLUE), true);
 								 reloadModules(true);
 								 return Command.SINGLE_SUCCESS;
 							}))
+
+
 			);
 		});
 	}
