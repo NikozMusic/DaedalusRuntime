@@ -1,4 +1,4 @@
-package net.zmods.daedalus.module;
+package net.zmods.daedalus;
 
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -6,7 +6,6 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
-import net.zmods.daedalus.Daedalus;
 
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;

@@ -14,8 +14,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.Permissions;
 import net.zmods.daedalus.api.CoreAPI;
+import net.zmods.daedalus.module.Module;
 import net.zmods.daedalus.module.ModuleLoader;
-import net.zmods.daedalus.module.ModuleSuggestionProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,7 +35,7 @@ public class Daedalus implements ModInitializer {
 	public static boolean debugMode = false;
 	public static boolean hotLoad = false;
 
-	public static List<Module> loadedModules = new ArrayList<>();
+	public static List<net.zmods.daedalus.module.Module> loadedModules = new ArrayList<>();
 
 	public ModuleLoader moduleLoader = new ModuleLoader();
 
@@ -52,7 +52,7 @@ public class Daedalus implements ModInitializer {
 		});
 
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			loadedModules.forEach(Module::halt);
+			loadedModules.forEach(net.zmods.daedalus.module.Module::halt);
 			loadedModules.clear();
 		});
     }
@@ -63,7 +63,7 @@ public class Daedalus implements ModInitializer {
 	}
 
 	private void reloadModules(boolean autorun) {
-		loadedModules.forEach(Module::halt);
+		loadedModules.forEach(net.zmods.daedalus.module.Module::halt);
 		loadedModules = moduleLoader.loadModules();
 		if (autorun) loadedModules.forEach(Module::run);
 	}
