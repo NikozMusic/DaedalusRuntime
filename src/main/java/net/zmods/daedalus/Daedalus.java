@@ -12,9 +12,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.Permissions;
 import net.zmods.daedalus.api.APIRegistry;
 import net.zmods.daedalus.api.CoreAPI;
+import net.zmods.daedalus.api.ServerAPI;
 import net.zmods.daedalus.module.Module;
 import net.zmods.daedalus.module.ModuleLoader;
 import org.slf4j.Logger;
@@ -37,6 +39,7 @@ public class Daedalus implements ModInitializer {
 	public static boolean hotLoad = false;
 
 	public static List<net.zmods.daedalus.module.Module> loadedModules = new ArrayList<>();
+	public static MinecraftServer runningServer;
 
 	public ModuleLoader moduleLoader = new ModuleLoader();
 
@@ -49,18 +52,21 @@ public class Daedalus implements ModInitializer {
 		moduleLoader.initializeDirectories();
 
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+			runningServer = server;
 			reloadModules(true);
 		});
 
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			loadedModules.forEach(net.zmods.daedalus.module.Module::halt);
 			loadedModules.clear();
+			runningServer = null;
 		});
     }
 
 	//APIs are registered in the mods initialization so that other developers may add their own APIs via other mods easily
 	private void registerAPIs() {
 		APIRegistry.register(new CoreAPI());
+		APIRegistry.register(new ServerAPI());
 	}
 
 	private void reloadModules(boolean autorun) {
@@ -112,14 +118,18 @@ public class Daedalus implements ModInitializer {
 										String moduleID = StringArgumentType.getString(context, "module_id");
 										final String[] foundModuleID = new String[1];
 
-										loadedModules.stream().filter(module -> module.properties.data().id().equals(moduleID)).findFirst().ifPresent(found -> {
-											found.halt();
-											foundModuleID[0] = moduleID;
-											context.getSource().sendSuccess(() -> Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.RED).append(Component.literal(moduleID).withStyle(ChatFormatting.YELLOW)), true);
-										});
-
-										if (foundModuleID[0] == null) {
-											context.getSource().sendFailure(Component.literal("Could not find module: " + moduleID).withStyle(ChatFormatting.RED));
+										if (moduleID.equals("all")) {
+											loadedModules.forEach(Module::halt);
+											context.getSource().sendSuccess(() -> Component.literal("[ Halted all modules! ] ").withStyle(ChatFormatting.RED), true);
+										} else {
+											loadedModules.stream().filter(module -> module.properties.data().id().equals(moduleID)).findFirst().ifPresent(found -> {
+												found.halt();
+												foundModuleID[0] = moduleID;
+												context.getSource().sendSuccess(() -> Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.RED).append(Component.literal(moduleID).withStyle(ChatFormatting.YELLOW)), true);
+											});
+											if (foundModuleID[0] == null) {
+												context.getSource().sendFailure(Component.literal("Could not find module: " + moduleID).withStyle(ChatFormatting.RED));
+											}
 										}
 
 										return Command.SINGLE_SUCCESS;

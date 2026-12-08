@@ -16,7 +16,6 @@ public class Module {
             state.openLibs();
 
             APIRegistry.connectAPIs(state);
-
             LuaState thread = state.newThread();
             thread.sandboxThread();
         try {

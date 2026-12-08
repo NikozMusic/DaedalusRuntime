@@ -19,6 +19,8 @@ public class ModuleSuggestionProvider implements SuggestionProvider<CommandSourc
 
         moduleIDs.forEach(builder::suggest);
 
+        builder.suggest("all");
+
         return builder.buildFuture();
     }
 }
