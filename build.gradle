@@ -1,6 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
+    id 'org.jetbrains.kotlin.jvm'
 }
 
 repositories {
@@ -32,6 +33,7 @@ dependencies {
 	implementation "dev.hollowcube:luau:0.3.1"
 	implementation "dev.hollowcube:luau-natives-windows-x64:0.3.1"
 	implementation "dev.hollowcube:luau-natives-linux-x64:0.3.1"
+    testImplementation 'org.jetbrains.kotlin:kotlin-test'
 }
 
 processResources {
@@ -53,8 +55,6 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
@@ -81,4 +81,7 @@ publishing {
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
 	}
+}
+kotlin {
+    jvmToolchain(25)
 }

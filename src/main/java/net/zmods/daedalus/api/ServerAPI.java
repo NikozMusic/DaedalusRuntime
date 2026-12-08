@@ -1,7 +1,6 @@
 package net.zmods.daedalus.api;
 
 import net.hollowcube.luau.LuaState;
-import net.minecraft.server.MinecraftServer;
 import net.zmods.daedalus.Daedalus;
 
 public class ServerAPI implements LuaAPI {

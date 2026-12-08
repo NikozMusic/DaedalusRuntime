@@ -1,7 +1,6 @@
 package net.zmods.daedalus.api;
 
 import net.hollowcube.luau.LuaState;
-import net.minecraft.network.chat.Component;
 import net.zmods.daedalus.Daedalus;
 import net.zmods.daedalus.binding.Scheduler;
 

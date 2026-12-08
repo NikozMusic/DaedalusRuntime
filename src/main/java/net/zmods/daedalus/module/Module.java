@@ -33,7 +33,6 @@ public class Module {
 
     public void halt() {
         if (state != null) {
-
             state.close();
             state = null;
         }
