@@ -6,6 +6,7 @@ import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
@@ -17,6 +18,7 @@ import net.minecraft.server.permissions.Permissions;
 import net.zmods.daedalus.api.APIRegistry;
 import net.zmods.daedalus.api.CoreAPI;
 import net.zmods.daedalus.api.ServerAPI;
+import net.zmods.daedalus.binding.Scheduler;
 import net.zmods.daedalus.module.Module;
 import net.zmods.daedalus.module.ModuleLoader;
 import org.slf4j.Logger;
@@ -55,6 +57,8 @@ public class Daedalus implements ModInitializer {
 			runningServer = server;
 			reloadModules(true);
 		});
+
+		ServerTickEvents.END_SERVER_TICK.register(server -> Scheduler.tick());
 
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			loadedModules.forEach(net.zmods.daedalus.module.Module::halt);
@@ -95,7 +99,7 @@ public class Daedalus implements ModInitializer {
 							.executes(context -> {
 								MutableComponent content = Component.literal("[ Loaded Modules ]\n").withStyle(ChatFormatting.BLUE);
 								loadedModules.forEach(module -> {
-									content.append(module.halted ? Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.RED) : Component.literal("[ ᴀᴄᴛɪᴠᴇ ] ").withStyle(ChatFormatting.GREEN));
+									content.append(module.halted ? Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.DARK_RED) : Component.literal("[ ᴀᴄᴛɪᴠᴇ ] ").withStyle(ChatFormatting.GREEN));
 									content.append(Component.literal(module.properties.info().name()).withStyle(ChatFormatting.WHITE));
 									content.append(Component.literal(" (" + module.properties.data().id() + ")").withStyle(ChatFormatting.YELLOW));
 								});
@@ -120,12 +124,12 @@ public class Daedalus implements ModInitializer {
 
 										if (moduleID.equals("all")) {
 											loadedModules.forEach(Module::halt);
-											context.getSource().sendSuccess(() -> Component.literal("[ Halted all modules! ] ").withStyle(ChatFormatting.RED), true);
+											context.getSource().sendSuccess(() -> Component.literal("[ Halted all modules! ] ").withStyle(ChatFormatting.DARK_RED), true);
 										} else {
 											loadedModules.stream().filter(module -> module.properties.data().id().equals(moduleID)).findFirst().ifPresent(found -> {
 												found.halt();
 												foundModuleID[0] = moduleID;
-												context.getSource().sendSuccess(() -> Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.RED).append(Component.literal(moduleID).withStyle(ChatFormatting.YELLOW)), true);
+												context.getSource().sendSuccess(() -> Component.literal("[ ʜᴀʟᴛᴇᴅ ] ").withStyle(ChatFormatting.DARK_RED).append(Component.literal(moduleID).withStyle(ChatFormatting.YELLOW)), true);
 											});
 											if (foundModuleID[0] == null) {
 												context.getSource().sendFailure(Component.literal("Could not find module: " + moduleID).withStyle(ChatFormatting.RED));

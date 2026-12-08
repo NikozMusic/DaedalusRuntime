@@ -12,7 +12,7 @@ public class ServerAPI implements LuaAPI {
         state.pushCFunction(l -> {
             String command = l.checkStringArg(2);
             Daedalus.runningServer.getCommands().performPrefixedCommand(Daedalus.runningServer.createCommandSourceStack(), command);
-            return 1;
+            return 0;
         }, "executeCommand");
         state.setField(-2, "executeCommand");
 
