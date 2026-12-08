@@ -6,7 +6,7 @@ import net.zmods.daedalus.Daedalus;
 import net.zmods.daedalus.binding.Scheduler;
 
 //Core functions are injected globals intentionally, stuff like print() and error() have to be available at all times to the user
-//ALL other APIs should be namespaced, if something shouldn't be namespaced add it to CoreAPI
+//ALL other APIs should be namespaced; If something shouldn't be namespaced add it to CoreAPI
 public class CoreAPI implements LuaAPI {
     @Override
     public void connect(LuaState state) {

@@ -17,5 +17,6 @@ public class ServerAPI implements LuaAPI {
         state.setField(-2, "executeCommand");
 
         state.setGlobal("server");
+
     }
 }

@@ -34,6 +34,7 @@ public class ModuleLoader {
 
     public List<Module> loadModules() {
         List<Module> modules = new ArrayList<>();
+        List<String> moduleIDs = new ArrayList<>();
         try (Stream<Path> files = Files.list(modulesDirectory)) {
             files.filter(Files::isRegularFile).forEach(filePath -> {
                 if (!ValidateModuleFile(filePath)) {
@@ -41,14 +42,21 @@ public class ModuleLoader {
                     return;
                 }
 
+
                 try(ZipFile zip = new ZipFile(filePath.toFile())) {
                     Module module = GenerateModule(zip);
                     if (module == null) {
                         Daedalus.LOGGER.warn("Generated empty module from: {}, Skipping...", filePath);
                         return;
                     }
-                    Daedalus.LOGGER.info("Successfully parsed {} as {} ({})", filePath, module.properties.info().name(), module.properties.data().id());
+
+                    if (moduleIDs.contains(module.properties.data().id())) {
+                        Daedalus.LOGGER.error("Generated duplicate module '{}' from: {}, Skipping...", module.properties.data().id() ,filePath);
+                        return;
+                    }
+                    Daedalus.LOGGER.info("Successfully parsed {} from {}", module.properties.data().id(), filePath);
                     modules.add(module);
+                    moduleIDs.add(module.properties.data().id());
                 } catch (IOException e) {
                     Daedalus.LOGGER.error("Failed to read {}", filePath, e);
                 }

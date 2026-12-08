@@ -22,7 +22,6 @@ public class Module {
         try {
             thread.load(properties.data().id() + ".luau", bytecode);
             LuaStatus status = thread.resume(state, 0);
-            Daedalus.LOGGER.info(status.toString());
             if (status != LuaStatus.OK && status != LuaStatus.YIELD) {
                 throw new RuntimeException(thread.toString(-1));
             }
