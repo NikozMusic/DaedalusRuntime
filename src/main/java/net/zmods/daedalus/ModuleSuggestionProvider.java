@@ -6,21 +6,20 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
-public class ModuleSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
-    @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException {
-        CommandSourceStack source = context.getSource();
-
-        Collection<String> moduleIDs = Daedalus.loadedModules.stream().map(module -> module.properties.data().id()).toList();
-
-        moduleIDs.forEach(builder::suggest);
-
-        builder.suggest("all");
-
-        return builder.buildFuture();
-    }
+public class ModuleSuggestionProvider {
+    public static final SuggestionProvider<CommandSourceStack> MODULES = SuggestionProviders.serverOnly(
+            (server, ctx, builder) -> SuggestionContext.suggest(
+                    Stream.concat(
+                            Daedalus.loadedModules.stream().map(module -> module.properties.data().id()),
+                            Stream.of("all")),
+                    builder
+            )
+    );
 }

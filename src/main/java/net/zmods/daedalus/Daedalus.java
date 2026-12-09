@@ -1,19 +1,19 @@
 package net.zmods.daedalus;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.permissions.Permissions;
 import net.zmods.daedalus.api.APIRegistry;
 import net.zmods.daedalus.api.CoreAPI;
 import net.zmods.daedalus.api.ServerAPI;
@@ -84,7 +84,7 @@ public class Daedalus implements ModInitializer {
 
     private void createUtilityCommand() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(literal("daedalus").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            dispatcher.register(literal("daedalus").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                     .then(literal("info")
                             .executes(context -> {
                                 context.getSource().sendSuccess(() -> Component.literal("[ Daedalus Runtime Information ]\n")
@@ -119,10 +119,10 @@ public class Daedalus implements ModInitializer {
                             }))
 
                     .then(literal("halt")
-                            .then(Commands.argument("module_id", StringArgumentType.string())
-                                    .suggests(new ModuleSuggestionProvider())
+                            .then(Commands.argument("module_id", StringArgument.string())
+                                    .suggests(ModuleSuggestionProvider.MODULES)
                                     .executes(context -> {
-                                        String moduleID = StringArgumentType.getString(context, "module_id");
+                                        String moduleID = StringArgument.getString(context, "module_id");
                                         final String[] foundModuleID = new String[1];
 
                                         if (moduleID.equals("all")) {

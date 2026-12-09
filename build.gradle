@@ -82,6 +82,7 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
 kotlin {
     jvmToolchain(25)
 }
